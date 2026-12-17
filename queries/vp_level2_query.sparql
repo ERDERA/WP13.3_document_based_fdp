@@ -19,7 +19,12 @@ WHERE {
       dcterms:title ?resourceName ;
       dcterms:type ?operationType .
 
-    OPTIONAL { ?resource dcat:landingPage ?serviceHomePage }
+    # The About Page; if there is none, the homepage. foaf:homepage is the FOAF term;
+    # foaf:homePage (not a FOAF term) is what older FDP Catalogs use, accepted until they are migrated.
+    OPTIONAL { ?resource dcat:landingPage ?aboutPage }
+    OPTIONAL { ?resource foaf:homepage ?foafHomepage }
+    OPTIONAL { ?resource foaf:homePage ?oldHomePage }
+    BIND(COALESCE(?aboutPage, ?foafHomepage, ?oldHomePage) AS ?serviceHomePage)
     OPTIONAL { ?resource dcat:endpointURL ?serviceURL }
     OPTIONAL { ?resource dcat:endpointDescription ?openAPI }
     OPTIONAL { ?resource dcat:servesDataset ?dataset }
@@ -59,6 +64,6 @@ WHERE {
       ) AS ?fdp
     )
 
-    FILTER NOT EXISTS { ?s ?connection ?invisible }  # if they want to be invisible, remove them
+    FILTER NOT EXISTS { ?resource ejprd:vpConnection ejprd:VPInvisible }  # if they want to be invisible, remove them
 
 }  ORDER BY ?fdp
