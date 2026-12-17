@@ -67,3 +67,4 @@ WHERE {
     FILTER NOT EXISTS { ?resource ejprd:vpConnection ejprd:VPInvisible }  # if they want to be invisible, remove them
 
 }  ORDER BY ?fdp
+
